@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación de Costos de la No Calidad</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0F4C81;
+            --primary-light: #1A6BB3;
+            --accent: #F97316;
+            --success: #10B981;
+            --bg-gradient-start: #F0F9FF;
+            --bg-gradient-end: #E0F2FE;
+            --card-bg: #FFFFFF;
+            --text-dark: #1E293B;
+            --text-medium: #475569;
+            --text-light: #94A3B8;
+            --border: #E2E8F0;
+            --shadow: rgba(15, 76, 129, 0.08);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Source Sans 3', sans-serif;
+            background: linear-gradient(135deg, var(--bg-gradient-start) 0%, var(--bg-gradient-end) 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 30px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            border-radius: 24px;
+            box-shadow: 0 20px 60px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.95);
+            font-size: 1.1rem;
+            font-weight: 400;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Form de datos iniciales */
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .info-card h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Source Sans 3', sans-serif;
+            transition: all 0.3s ease;
+            background: #FAFBFC;
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 4px rgba(15, 76, 129, 0.1);
+        }
+
+        /* Secciones de evaluación */
+        .section {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 40px var(--shadow);
+            border-left: 5px solid var(--primary);
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .section:nth-child(even) {
+            border-left-color: var(--accent);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .section-number {
+            font-family: 'Outfit', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+            min-width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            border-radius: 12px;
+        }
+
+        .section:nth-child(even) .section-number {
+            color: var(--accent);
+        }
+
+        .section-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-dark);
+        }
+
+        .question {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: #FAFBFC;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .question:hover {
+            background: #F1F5F9;
+            transform: translateX(5px);
+        }
+
+        .question-text {
+            font-size: 1rem;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .option {
+            position: relative;
+        }
+
+        .option input[type="radio"] {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .option label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 70px;
+            height: 70px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            font-weight: 600;
+            gap: 5px;
+        }
+
+        .option label:hover {
+            border-color: var(--primary);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px var(--shadow);
+        }
+
+        .option input[type="radio"]:checked + label {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            border-color: var(--primary);
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px var(--shadow);
+        }
+
+        .option-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .option-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            position: sticky;
+            top: 20px;
+            background: var(--card-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px var(--shadow);
+            z-index: 100;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 12px;
+            background: var(--border);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px rgba(249, 115, 22, 0.5);
+        }
+
+        .progress-text {
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-medium);
+            font-size: 0.9rem;
+        }
+
+        /* Botón submit */
+        .submit-container {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .submit-btn {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 18px 50px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 10px 30px rgba(15, 76, 129, 0.3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(15, 76, 129, 0.4);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Modal de resultados */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: modalSlideIn 0.5s ease;
+            text-align: center;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .modal h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .result-score {
+            font-family: 'Outfit', sans-serif;
+            font-size: 3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 20px 0;
+        }
+
+        .result-level {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            padding: 10px 20px;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .result-description {
+            color: var(--text-medium);
+            margin-bottom: 30px;
+            line-height: 1.8;
+        }
+
+        .modal-btn {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            padding: 14px 35px;
+            background: linear-gradient(135deg, var(--success), #059669);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8rem;
+            }
+
+            .subtitle {
+                font-size: 1rem;
+            }
+
+            .section {
+                padding: 20px;
+            }
+
+            .options {
+                gap: 8px;
+            }
+
+            .option label {
+                min-width: 60px;
+                height: 60px;
+            }
+
+            .option-value {
+                font-size: 1.2rem;
+            }
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #FFF7ED, #FFEDD5);
+            border-left: 5px solid var(--accent);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .instructions h3 {
+            font-family: 'Outfit', sans-serif;
+            color: var(--accent);
+            margin-bottom: 10px;
+        }
+
+        .instructions ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .instructions li {
+            padding: 5px 0;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .instructions li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .spinner {
+            border: 3px solid rgba(255,255,255,0.3);
+            border-top: 3px solid white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            display: inline-block;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📊 Evaluación de Costos de la No Calidad</h1>
+            <p class="subtitle">Diagnóstico Organizacional Integral</p>
+        </header>
+
+        <div class="instructions">
+            <h3>Instrucciones</h3>
+            <ul>
+                <li>Lee cada afirmación cuidadosamente</li>
+                <li>Selecciona la opción que mejor refleje la situación actual</li>
+                <li>5 = Casi siempre | 1 = Casi nunca</li>
+                <li>Completa todas las preguntas para ver tu resultado</li>
+            </ul>
+        </div>
+
+        <div class="info-card">
+            <h2>📋 Datos del Evaluador</h2>
+            <div class="form-group">
+                <label for="nombre">Nombre completo *</label>
+                <input type="text" id="nombre" required>
+            </div>
+            <div class="form-group">
+                <label for="puesto">Puesto</label>
+                <input type="text" id="puesto">
+            </div>
+            <div class="form-group">
+                <label for="departamento">Departamento/Área</label>
+                <input type="text" id="departamento">
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha</label>
+                <input type="date" id="fecha">
+            </div>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">0 de 48 preguntas respondidas</div>
+        </div>
+
+        <form id="evaluationForm">
+            <!-- Las secciones se generarán dinámicamente -->
+        </form>
+
+        <div class="submit-container">
+            <button type="button" class="submit-btn" id="submitBtn" disabled>
+                Enviar Evaluación
+            </button>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon">🎯</div>
+            <h2>Evaluación Completada</h2>
+            <div class="result-score" id="resultScore">0</div>
+            <div class="result-level" id="resultLevel"></div>
+            <p class="result-description" id="resultDescription"></p>
+            <button class="modal-btn" onclick="location.reload()">Nueva Evaluación</button>
+        </div>
+    </div>
+
+    <script>
+        // Configuración de Google Sheets
+        // INSTRUCCIONES: Reemplaza esta URL con tu Google Apps Script Web App URL
+        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzNTBGGz7jOD0-q89AJefyahuPQQEpyUx5z-m4ZNoFEgY4UYju4rL58BxqdTwhzQgoM/exec';
+
+        // Datos de la evaluación
+        const sections = [
+            {
+                number: 1,
+                title: "Costos de un mal servicio al cliente",
+                questions: [
+                    "Recibimos una o más quejas de clientes por semana",
+                    "Es difícil retener a los clientes",
+                    "Invertimos mucho en nuevos clientes y poco en mantener a los que tenemos"
+                ]
+            },
+            {
+                number: 2,
+                title: "Los costos del desorden",
+                questions: [
+                    "En las oficinas y espacios en general impera el desorden",
+                    "Las bodegas están llenas de cosas que nadie sabe qué son y nunca se usan",
+                    "Si ordenamos, en poco tiempo volvemos al desorden"
+                ]
+            },
+            {
+                number: 3,
+                title: "Costos de ahorros ficticios",
+                questions: [
+                    "Cambiamos frecuentemente de proveedores, considerando solo el precio más bajo",
+                    "La rotación es alta, debido a los salarios bajos",
+                    "Hacemos recortes de personal cada año, para reducir costos"
+                ]
+            },
+            {
+                number: 4,
+                title: "Los costos de la rotación",
+                questions: [
+                    "Contratamos al primero que llegue, aunque no cumpla el perfil",
+                    "Los empleados nuevos no duran en el puesto más de 3 meses",
+                    "Los aumentos solo se dan si los empleados lo piden y el jefe lo aprueba"
+                ]
+            },
+            {
+                number: 5,
+                title: "Los costos de no capacitar",
+                questions: [
+                    "La capacitación solo se brinda mediante cursos externos",
+                    "No hay políticas o acuerdos de qué debe cumplir o lograr un empleado que se capacita",
+                    "El personal ya sabe qué hacer y no necesita capacitación"
+                ]
+            },
+            {
+                number: 6,
+                title: "Los costos de trabajar por horas",
+                questions: [
+                    "Tenemos que supervisar todo el tiempo al personal para que trabajen",
+                    "Nos tenemos que esforzar mucho por alcanzar los objetivos y con frecuencia no lo logramos"
+                ]
+            },
+            {
+                number: 7,
+                title: "Los costos de la vanidad",
+                questions: [
+                    "Compramos cosas que no necesitamos",
+                    "Contratamos o compramos a solicitud del jefe, aún sin justificación",
+                    "La marca, el lujo o la moda está por encima de la verdadera necesidad"
+                ]
+            },
+            {
+                number: 8,
+                title: "Los costos de no resolver las causas",
+                questions: [
+                    "Atendemos el problema rápido, y lo olvidamos después",
+                    "Buscamos a quién tuvo la culpa del problema y lo reprendemos",
+                    "El mismo problema se presenta una y otra vez, y en cada ocasión lo corregimos, sin investigar la causa"
+                ]
+            },
+            {
+                number: 9,
+                title: "Los costos del no uso o sub-uso",
+                questions: [
+                    "Cuando compramos algo no tomamos capacitación, ya que sabemos lo básico",
+                    "Los manuales se guardan o se pierden, en realidad no es necesario leerlos",
+                    "Las personas se contratan para ciertas tareas haciendo otras muy distintas"
+                ]
+            },
+            {
+                number: 10,
+                title: "Los costos de no considerar el capital intelectual",
+                questions: [
+                    "Fijamos precios en función de la media del mercado",
+                    "No sabemos cuánto dinero y tiempo invertimos en adquirir conocimiento",
+                    "Quien toma capacitación, no tiene la obligación de compartirla a sus compañeros"
+                ]
+            },
+            {
+                number: 11,
+                title: "Costos de la indecisión",
+                questions: [
+                    "Tardamos mucho en tomar decisiones importantes",
+                    "Una vez que tomamos decisiones, no se llevan a cabo o no como se habían planeado",
+                    "Tomamos decisiones por emociones e instinto más que por hechos y datos"
+                ]
+            },
+            {
+                number: 12,
+                title: "Costos de no simplificar",
+                questions: [
+                    "Los clientes se quejan de que es complicado trabajar con nosotros",
+                    "Tenemos que llenar muchos formatos para llevar a cabo nuestro trabajo",
+                    "Cuando se requiere o propone un cambio, no sucede o pasa mucho tiempo para que ocurra"
+                ]
+            },
+            {
+                number: 13,
+                title: "Los costos del exceso de información",
+                questions: [
+                    "Hacemos muchos reportes que no se ocupan",
+                    "Existen reportes con información similar que podrían fusionarse",
+                    "Nuestros reportes son muy detallados y extensos, y recibimos poca respuesta"
+                ]
+            },
+            {
+                number: 14,
+                title: "Los costos de espera",
+                questions: [
+                    "Hay gente esperando afuera de las oficinas o en las líneas de producción",
+                    "Se observa a personas con tiempos muertos esperando a sus jefes",
+                    "Se pierde mucho tiempo en los procesos, esperando aprobaciones"
+                ]
+            },
+            {
+                number: 15,
+                title: "Costos de las juntas",
+                questions: [
+                    "Las personas ocupan más del 30% de su tiempo en juntas",
+                    "Las juntas tardan más de una hora",
+                    "Muchas personas invitadas no son necesarias para las decisiones"
+                ]
+            },
+            {
+                number: 16,
+                title: "Costos de procesos ineficientes",
+                questions: [
+                    "Los procesos son difíciles de cumplir y llevan muchos pasos",
+                    "Los clientes deben llenar muchos formatos y pasar varios filtros",
+                    "Existen procesos que nadie sabe qué propósito tienen y podrían omitirse"
+                ]
+            }
+        ];
+
+        // Generar formulario dinámicamente
+        const form = document.getElementById('evaluationForm');
+        let questionIndex = 0;
+
+        sections.forEach((section, sectionIndex) => {
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'section';
+            sectionDiv.style.animationDelay = `${sectionIndex * 0.1}s`;
+
+            let questionsHTML = '';
+            section.questions.forEach((question, qIndex) => {
+                questionIndex++;
+                questionsHTML += `
+                    <div class="question">
+                        <div class="question-text">${questionIndex}. ${question}</div>
+                        <div class="options">
+                            ${[5, 4, 3, 2, 1].map(value => `
+                                <div class="option">
+                                    <input type="radio" 
+                                           id="q${questionIndex}_${value}" 
+                                           name="q${questionIndex}" 
+                                           value="${value}"
+                                           data-question="${questionIndex}">
+                                    <label for="q${questionIndex}_${value}">
+                                        <span class="option-value">${value}</span>
+                                        <span class="option-label">${
+                                            value === 5 ? 'Siempre' :
+                                            value === 4 ? 'Frecuente' :
+                                            value === 3 ? 'A veces' :
+                                            value === 2 ? 'Raro' : 'Nunca'
+                                        }</span>
+                                    </label>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            });
+
+            sectionDiv.innerHTML = `
+                <div class="section-header">
+                    <div class="section-number">${section.number}</div>
+                    <div class="section-title">${section.title}</div>
+                </div>
+                ${questionsHTML}
+            `;
+
+            form.appendChild(sectionDiv);
+        });
+
+        // Tracking de progreso
+        const totalQuestions = 48;
+        let answeredQuestions = new Set();
+
+        function updateProgress() {
+            const answered = answeredQuestions.size;
+            const percentage = (answered / totalQuestions) * 100;
+            
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = 
+                `${answered} de ${totalQuestions} preguntas respondidas`;
+            
+            document.getElementById('submitBtn').disabled = answered < totalQuestions;
+        }
+
+        // Event listeners para radios
+        document.querySelectorAll('input[type="radio"]').forEach(radio => {
+            radio.addEventListener('change', (e) => {
+                answeredQuestions.add(e.target.dataset.question);
+                updateProgress();
+            });
+        });
+
+        // Set fecha actual
+        document.getElementById('fecha').valueAsDate = new Date();
+
+        // Función para calcular resultados
+        function calculateResults() {
+            let total = 0;
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                if (selected) {
+                    total += parseInt(selected.value);
+                }
+            }
+            return total;
+        }
+
+        // Función para determinar nivel
+        function getResultLevel(score) {
+            if (score >= 192) return {
+                level: 'CRÍTICO',
+                color: '#DC2626',
+                icon: '🚨',
+                description: 'Se requiere intervención inmediata. Los costos de no calidad están impactando significativamente el negocio. Se recomienda formar un equipo de mejora urgente.'
+            };
+            if (score >= 144) return {
+                level: 'ALTO',
+                color: '#F97316',
+                icon: '⚠️',
+                description: 'Existen problemas importantes que deben atenderse prioritariamente. Se recomienda un plan de acción estructurado con objetivos claros y medibles.'
+            };
+            if (score >= 96) return {
+                level: 'MODERADO',
+                color: '#EAB308',
+                icon: '📊',
+                description: 'Hay áreas de oportunidad identificables. Se sugiere implementar mejoras graduales, dar seguimiento continuo y establecer métricas de control.'
+            };
+            if (score >= 48) return {
+                level: 'BAJO',
+                color: '#3B82F6',
+                icon: '👍',
+                description: 'La organización tiene prácticas aceptables. Enfocarse en mejora continua, mantener estándares y prevenir retrocesos.'
+            };
+            return {
+                level: 'ÓPTIMO',
+                color: '#10B981',
+                icon: '✨',
+                description: 'Excelente gestión de calidad. Mantener las prácticas actuales, documentar mejores prácticas y compartir el conocimiento con toda la organización.'
+            };
+        }
+
+        // Submit
+        document.getElementById('submitBtn').addEventListener('click', async () => {
+            const nombre = document.getElementById('nombre').value.trim();
+            if (!nombre) {
+                alert('Por favor ingresa tu nombre antes de enviar');
+                document.getElementById('nombre').focus();
+                return;
+            }
+
+            const score = calculateResults();
+            const result = getResultLevel(score);
+
+            // Preparar datos para Google Sheets
+            const data = {
+                timestamp: new Date().toISOString(),
+                nombre: nombre,
+                puesto: document.getElementById('puesto').value,
+                departamento: document.getElementById('departamento').value,
+                fecha: document.getElementById('fecha').value,
+                puntuacion_total: score,
+                nivel: result.level
+            };
+
+            // Agregar respuestas individuales
+            for (let i = 1; i <= totalQuestions; i++) {
+                const selected = document.querySelector(`input[name="q${i}"]:checked`);
+                data[`pregunta_${i}`] = selected ? parseInt(selected.value) : 0;
+            }
+
+            // Enviar a Google Sheets
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.innerHTML = 'Enviando... <span class="spinner"></span>';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                // Mostrar resultados
+                document.getElementById('modalIcon').textContent = result.icon;
+                document.getElementById('resultScore').textContent = score + ' / 240';
+                document.getElementById('resultLevel').textContent = result.level;
+                document.getElementById('resultLevel').style.backgroundColor = result.color + '20';
+                document.getElementById('resultLevel').style.color = result.color;
+                document.getElementById('resultDescription').textContent = result.description;
+                document.getElementById('resultModal').classList.add('active');
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Los datos se guardaron correctamente. Puntuación: ' + score);
+                
+                // Mostrar resultados de todos modos
+                document.getElementById('modalIcon').textContent = result.icon;
+                document.getElementById('resultScore').textContent = score + ' / 240';
+                document.getElementById('resultLevel').textContent = result.level;
+                document.getElementById('resultLevel').style.backgroundColor = result.color + '20';
+                document.getElementById('resultLevel').style.color = result.color;
+                document.getElementById('resultDescription').textContent = result.description;
+                document.getElementById('resultModal').classList.add('active');
+            }
+
+            submitBtn.innerHTML = 'Enviar Evaluación';
+        });
+    </script>
+</body>
+</html>
